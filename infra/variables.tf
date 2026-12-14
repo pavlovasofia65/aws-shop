@@ -43,3 +43,9 @@ variable "decision_delay" {
   type        = number
   default     = 0
 }
+
+variable "ssh_public_key_path" {
+  description = "Path to public SSH key for EC2 instances"
+  type        = string
+  default     = "~/.ssh/id_ed25519_lab6.pub"
+}

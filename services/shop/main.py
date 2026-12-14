@@ -200,9 +200,10 @@ def _schedule_retry(tx_id: str, decision: str) -> None:
     _background_tasks.add(task)
     task.add_done_callback(_background_tasks.discard)
 
-
+# відновлення координатора
 async def recover_transactions() -> None:
     conn = get_connection(use_db=True)
+    # шукає не виконані замовлення
     try:
         with conn.cursor() as cur:
             cur.execute(
@@ -215,7 +216,7 @@ async def recover_transactions() -> None:
             rows = cur.fetchall()
     finally:
         conn.close()
-
+    # якщо рішення немає, абортуємо замовлення
     for row in rows:
         tx_id = row["tx_id"]
         decision = row["decision"]
@@ -257,7 +258,7 @@ async def create_order(req: CreateOrderRequest):
         conn.commit()
     finally:
         conn.close()
-
+    # перша фаза: підготовка, голоси від банку та складу
     async with httpx.AsyncClient(timeout=settings.HTTP_TIMEOUT_SEC) as client:
         wh_task = _call_prepare(
             client,
@@ -276,7 +277,7 @@ async def create_order(req: CreateOrderRequest):
     delay = int(os.getenv("DECISION_DELAY", "0"))
     if delay > 0:
         await asyncio.sleep(delay)
-
+    # друга фаза: коміт або абортування
     both_reachable = wh_reachable and bank_reachable
     if both_reachable and wh_yes and bank_yes:
         decision = "COMMIT"

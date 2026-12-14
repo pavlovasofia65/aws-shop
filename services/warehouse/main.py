@@ -32,7 +32,7 @@ def prepare_tx(tx_id: str, req: PrepareRequest):
                     return {"vote": "YES"}
                 conn.commit()
                 return {"vote": "NO", "reason": "already_finalized"}
-
+            #атомарне списання якщо достатньо на складі
             updated = cur.execute(
                 """
                 UPDATE products
@@ -41,7 +41,7 @@ def prepare_tx(tx_id: str, req: PrepareRequest):
                 """,
                 (req.qty, req.product, req.qty),
             )
-
+            # якщо не вистачає - абортування, голосуємо NO
             if updated == 0:
                 cur.execute(
                     """
@@ -52,7 +52,7 @@ def prepare_tx(tx_id: str, req: PrepareRequest):
                 )
                 conn.commit()
                 return {"vote": "NO", "reason": "out_of_stock"}
-
+            # резервація товару
             cur.execute(
                 """
                 INSERT INTO tx_reservations (tx_id, product_id, qty, state)

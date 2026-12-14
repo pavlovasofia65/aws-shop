@@ -25,5 +25,5 @@ output "rds_endpoint" {
 
 output "s3_receipts_bucket" {
   description = "S3 bucket name for receipts"
-  value       = aws_s3_bucket.receipts.bucket
+  value       = "lab6-shop-receipts-2b95507e"
 }

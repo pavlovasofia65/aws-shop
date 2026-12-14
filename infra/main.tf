@@ -28,13 +28,9 @@ resource "random_id" "bucket_suffix" {
   byte_length = 4
 }
 
-resource "aws_s3_bucket" "receipts" {
-  bucket        = "${var.project_prefix}-receipts-${random_id.bucket_suffix.hex}"
-  force_destroy = true
-
-  tags = {
-    Name = "${var.project_prefix}-receipts"
-  }
+resource "aws_key_pair" "lab6" {
+  key_name   = "lab6-key"
+  public_key = file(pathexpand(var.ssh_public_key_path))
 }
 
 resource "aws_security_group" "shop_sg" {
@@ -180,6 +176,7 @@ resource "aws_instance" "warehouse" {
   subnet_id              = data.aws_subnets.default.ids[0]
   vpc_security_group_ids = [aws_security_group.services_sg.id]
   iam_instance_profile   = "LabInstanceProfile"
+  key_name = aws_key_pair.lab6.key_name
 
   user_data = <<-EOF
     #!/bin/bash
@@ -238,6 +235,7 @@ resource "aws_instance" "bank" {
   subnet_id              = data.aws_subnets.default.ids[0]
   vpc_security_group_ids = [aws_security_group.services_sg.id]
   iam_instance_profile   = "LabInstanceProfile"
+  key_name = aws_key_pair.lab6.key_name
 
   user_data = <<-EOF
     #!/bin/bash
@@ -296,6 +294,7 @@ resource "aws_instance" "shop" {
   subnet_id              = data.aws_subnets.default.ids[0]
   vpc_security_group_ids = [aws_security_group.shop_sg.id]
   iam_instance_profile   = "LabInstanceProfile"
+  key_name = aws_key_pair.lab6.key_name
 
   user_data = <<-EOF
     #!/bin/bash
@@ -319,7 +318,7 @@ resource "aws_instance" "shop" {
     DB_PASSWORD=${var.db_password}
     WAREHOUSE_URL=http://${aws_instance.warehouse.private_ip}:8081
     BANK_URL=http://${aws_instance.bank.private_ip}:8082
-    S3_BUCKET=${aws_s3_bucket.receipts.bucket}
+    S3_BUCKET=lab6-shop-receipts-2b95507e
     AWS_REGION=${var.aws_region}
     DECISION_DELAY=${var.decision_delay}
     RETRY_INTERVAL_SEC=5
@@ -351,8 +350,7 @@ resource "aws_instance" "shop" {
   depends_on = [
     aws_db_instance.main,
     aws_instance.warehouse,
-    aws_instance.bank,
-    aws_s3_bucket.receipts,
+    aws_instance.bank
   ]
 
   tags = {
