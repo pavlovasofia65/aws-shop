@@ -1,0 +1,6 @@
+export SHOP_URL="http://<SHOP_PUBLIC_IP>:8080"
+export SHOP_HOST="ec2-user@<SHOP_PUBLIC_IP>"
+export BANK_URL="http://<BANK_PRIVATE_IP>:8082"
+export WAREHOUSE_URL="http://<WAREHOUSE_PRIVATE_IP>:8081"
+export DB_HOST="lab6-shop-db.c8bssi6hx9v8.us-east-1.rds.amazonaws.com"
+export DB_PASSWORD="Qazplmweroiu09!"

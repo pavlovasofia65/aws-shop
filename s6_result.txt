@@ -1,0 +1,29 @@
+Reset status: 200
+Order u01: HTTP 503 in 1324.2 ms -> {"error":"service_unavailable","order_id":"5dd66a6f-1ca3-4ec2-a157-077943b7c245"}
+Order u02: HTTP 503 in 1737.0 ms -> {"error":"service_unavailable","order_id":"bcd82405-e9ef-4d70-8b16-3995d9bb6a78"}
+Order u03: HTTP 201 in 1734.5 ms -> {"order_id":"869ab045-3f3a-4c85-a2ed-26a811037ba0","status":"CONFIRMED"}
+Order u04: HTTP 503 in 1736.3 ms -> {"error":"service_unavailable","order_id":"7777db57-95ce-43b7-9fb0-6fe01bd383fc"}
+Order u05: HTTP 201 in 1680.5 ms -> {"order_id":"81947da7-b961-4f77-b1f6-1cfc8e06243a","status":"CONFIRMED"}
+Order u06: HTTP 503 in 1264.3 ms -> {"error":"service_unavailable","order_id":"651cbc07-7373-4d4d-a3f2-caf1a57924e7"}
+Order u07: HTTP 503 in 1677.9 ms -> {"error":"service_unavailable","order_id":"54cc64ea-c416-4974-90ba-31802745ee9a"}
+Order u08: HTTP 503 in 1446.7 ms -> {"error":"service_unavailable","order_id":"e87d2035-bfb4-4f5e-a072-4e0cc93f7371"}
+Order u09: HTTP 503 in 1212.3 ms -> {"error":"service_unavailable","order_id":"50c9ca09-5904-44ec-8806-658f0febc93d"}
+Order u10: HTTP 503 in 1693.4 ms -> {"error":"service_unavailable","order_id":"336ad4fe-754c-432f-b718-7c60959caa58"}
+Order u11: HTTP 503 in 1211.4 ms -> {"error":"service_unavailable","order_id":"5093fa23-5cf8-4235-aefd-520c96186c81"}
+Order u12: HTTP 503 in 1287.2 ms -> {"error":"service_unavailable","order_id":"76277145-46ae-442d-9d44-68d50dba5147"}
+Order u13: HTTP 503 in 1210.0 ms -> {"error":"service_unavailable","order_id":"5703bbf3-50dc-4089-80b3-11bf636d4899"}
+Order u14: HTTP 503 in 1705.4 ms -> {"error":"service_unavailable","order_id":"1a093301-272e-48af-badb-580e440049c2"}
+Order u15: HTTP 503 in 1646.6 ms -> {"error":"service_unavailable","order_id":"d8890994-ec6f-45c2-aa6c-89a5d62ecc5a"}
+Order u16: HTTP 503 in 1691.3 ms -> {"error":"service_unavailable","order_id":"ec9711bc-2750-42b9-a682-5fc102338024"}
+Order u17: HTTP 201 in 1683.1 ms -> {"order_id":"87753370-9f5f-4e9f-b96d-403a497491b2","status":"CONFIRMED"}
+Order u18: HTTP 503 in 1208.9 ms -> {"error":"service_unavailable","order_id":"de4830a8-b75a-4fb8-8216-b6d7914cd054"}
+Order u19: HTTP 503 in 1486.7 ms -> {"error":"service_unavailable","order_id":"86fb1a80-85e4-40d5-8d88-c72e47c0680f"}
+Order u20: HTTP 503 in 1351.1 ms -> {"error":"service_unavailable","order_id":"0b00bfd0-af05-40e1-8950-3695e54c5b56"}
+
+=== Підсумки сценарію 2.6 (Розпродаж через 2PC) ===
+Статуси відповідей: {503: 17, 201: 3} (очікується {201: 10, 409: 10})
+Загальний час паралельного прогону (20 запитів): 1739.7 ms
+Середній час 1 замовлення (latency): 1499.4 ms
+Мін / Макс час: 1208.9 ms / 1737.0 ms
+Списано всього: 3000 грн (очікується 10000 грн)
+GET /state: {"stock": {"p1": 7}, "balances": {"u1": 1500, "u10": 1500, "u11": 1500, "u12": 1500, "u13": 1500, "u14": 1500, "u15": 1500, "u16": 1500, "u17": 500, "u18": 1500, "u19": 1500, "u2": 1500, "u20": 1500, "u3": 500, "u4": 1500, "u5": 500, "u6": 1500, "u7": 1500, "u8": 1500, "u9": 1500}, "orders": {"CONFIRMED": 3, "FAILED": 17, "PENDING": 0}}

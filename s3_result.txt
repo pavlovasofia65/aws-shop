@@ -1,0 +1,49 @@
+=== 1. Reset стану та встановлення DECISION_DELAY=30 ===
+{"status":"ok"}
+DECISION_DELAY=30
+=== 2. Запускаємо POST /orders для u2 у фоні (вікно 30s) ===
+=== 3. Перевіряємо tx_log та стан PREPARED ДО збою координатора ===
+TX_ID=315ac290-ce65-4d3d-a3ab-8001a25b6687
+Bank BEFORE crash: {"state":"PREPARED"}
+Warehouse BEFORE crash: {"state":"PREPARED"}
+=== 4. Аварійно завершуємо координатор (SIGKILL) ===
+Код завершення curl: 52 (очікується обрив з'єднання через SIGKILL)
+Вивід curl: 
+=== 5. Чекаємо 6 секунд на автоматичний перезапуск shop та recovery ===
+=== 6. Перевіряємо tx_log та стан учасників ПІСЛЯ перезапуску (очікується ABORTED) ===
+AFTER_RECOVERY_TX_LOG: {'tx_id': '315ac290-ce65-4d3d-a3ab-8001a25b6687', 'user_id': 'u2', 'product_id': 'p1', 'qty': 1, 'amount': 1000, 'phase': 'DONE', 'decision': 'ABORT', 'warehouse_ack': 1, 'bank_ack': 1, 'updated_at': datetime.datetime(2026, 12, 15, 8, 35, 37)}
+Bank AFTER recovery: {"state":"ABORTED"}
+Warehouse AFTER recovery: {"state":"ABORTED"}
+=== 7. Підсумковий GET /state ===
+{"stock":{"p1":10},"balances":{"u1":1500,"u10":1500,"u11":1500,"u12":1500,"u13":1500,"u14":1500,"u15":1500,"u16":1500,"u17":1500,"u18":1500,"u19":1500,"u2":1500,"u20":1500,"u3":1500,"u4":1500,"u5":1500,"u6":1500,"u7":1500,"u8":1500,"u9":1500},"orders":{"CONFIRMED":0,"FAILED":1,"PENDING":0}}
+=== 8. Повертаємо DECISION_DELAY=0 та виводимо останні логи shop ===
+Dec 15 08:34:48 ip-172-31-2-122.ec2.internal uvicorn[1964]: INFO:     91.95.5.50:18036 - "GET /state HTTP/1.1" 200 OK
+Dec 15 08:34:49 ip-172-31-2-122.ec2.internal uvicorn[1964]: INFO:     91.95.5.50:18035 - "POST /admin/reset HTTP/1.1" 200 OK
+Dec 15 08:34:52 ip-172-31-2-122.ec2.internal uvicorn[1964]: INFO:     91.95.5.50:18031 - "POST /orders HTTP/1.1" 503 Service Unavailable
+Dec 15 08:34:59 ip-172-31-2-122.ec2.internal uvicorn[1964]: INFO:     91.95.5.50:17988 - "GET /state HTTP/1.1" 200 OK
+Dec 15 08:35:17 ip-172-31-2-122.ec2.internal uvicorn[1964]: INFO:     91.95.5.50:18013 - "POST /admin/reset HTTP/1.1" 200 OK
+Dec 15 08:35:19 ip-172-31-2-122.ec2.internal systemd[1]: Stopping shop.service - Shop 2PC Coordinator Service...
+Dec 15 08:35:19 ip-172-31-2-122.ec2.internal uvicorn[1964]: INFO:     Shutting down
+Dec 15 08:35:20 ip-172-31-2-122.ec2.internal uvicorn[1964]: INFO:     Waiting for application shutdown.
+Dec 15 08:35:20 ip-172-31-2-122.ec2.internal uvicorn[1964]: INFO:     Application shutdown complete.
+Dec 15 08:35:20 ip-172-31-2-122.ec2.internal uvicorn[1964]: INFO:     Finished server process [1964]
+Dec 15 08:35:20 ip-172-31-2-122.ec2.internal systemd[1]: shop.service: Deactivated successfully.
+Dec 15 08:35:20 ip-172-31-2-122.ec2.internal systemd[1]: Stopped shop.service - Shop 2PC Coordinator Service.
+Dec 15 08:35:20 ip-172-31-2-122.ec2.internal systemd[1]: Started shop.service - Shop 2PC Coordinator Service.
+Dec 15 08:35:20 ip-172-31-2-122.ec2.internal uvicorn[2054]: INFO:     Started server process [2054]
+Dec 15 08:35:20 ip-172-31-2-122.ec2.internal uvicorn[2054]: INFO:     Waiting for application startup.
+Dec 15 08:35:20 ip-172-31-2-122.ec2.internal uvicorn[2054]: INFO:     Application startup complete.
+Dec 15 08:35:20 ip-172-31-2-122.ec2.internal uvicorn[2054]: INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+Dec 15 08:35:22 ip-172-31-2-122.ec2.internal uvicorn[2054]: INFO:     91.95.5.50:17985 - "GET /state HTTP/1.1" 200 OK
+Dec 15 08:35:33 ip-172-31-2-122.ec2.internal systemd[1]: shop.service: Sent signal SIGKILL to main process 2054 (uvicorn) on client request.
+Dec 15 08:35:33 ip-172-31-2-122.ec2.internal systemd[1]: shop.service: Main process exited, code=killed, status=9/KILL
+Dec 15 08:35:33 ip-172-31-2-122.ec2.internal systemd[1]: shop.service: Failed with result 'signal'.
+Dec 15 08:35:36 ip-172-31-2-122.ec2.internal systemd[1]: shop.service: Scheduled restart job, restart counter is at 1.
+Dec 15 08:35:36 ip-172-31-2-122.ec2.internal systemd[1]: Stopped shop.service - Shop 2PC Coordinator Service.
+Dec 15 08:35:36 ip-172-31-2-122.ec2.internal systemd[1]: Started shop.service - Shop 2PC Coordinator Service.
+Dec 15 08:35:37 ip-172-31-2-122.ec2.internal uvicorn[2127]: INFO:     Started server process [2127]
+Dec 15 08:35:37 ip-172-31-2-122.ec2.internal uvicorn[2127]: INFO:     Waiting for application startup.
+Dec 15 08:35:37 ip-172-31-2-122.ec2.internal uvicorn[2127]: INFO:     Application startup complete.
+Dec 15 08:35:37 ip-172-31-2-122.ec2.internal uvicorn[2127]: INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+Dec 15 08:35:39 ip-172-31-2-122.ec2.internal uvicorn[2127]: INFO:     91.95.5.50:17987 - "GET /state HTTP/1.1" 200 OK
+Dec 15 08:35:46 ip-172-31-2-122.ec2.internal uvicorn[2127]: INFO:     91.95.5.50:18040 - "GET /state HTTP/1.1" 200 OK

@@ -1,0 +1,47 @@
+=== 1. Забезпечуємо DECISION_DELAY=0 та робимо reset ===
+{"status":"ok"}
+=== 2. Зупиняємо службу bank на інстансі BANK ===
+bank active status: inactive
+=== 3. Надсилаємо замовлення від u2 (очікується HTTP 503) ===
+HTTP/1.1 503 Service Unavailable
+date: Tue, 15 Dec 2026 08:34:51 GMT
+server: uvicorn
+content-length: 81
+content-type: application/json
+
+{"error":"service_unavailable","order_id":"07772193-6d98-45bb-ad0e-20d0be739578"}
+TX_ID=07772193-6d98-45bb-ad0e-20d0be739578
+=== 4. Стан транзакції у Складі (очікується ABORTED) ===
+{"state":"ABORTED"}
+=== 5. Запускаємо службу bank знову ===
+bank active status: active
+=== 6. Перевіряємо GET /state після відновлення Банку ===
+{"stock":{"p1":10},"balances":{"u1":1500,"u10":1500,"u11":1500,"u12":1500,"u13":1500,"u14":1500,"u15":1500,"u16":1500,"u17":1500,"u18":1500,"u19":1500,"u2":1500,"u20":1500,"u3":1500,"u4":1500,"u5":1500,"u6":1500,"u7":1500,"u8":1500,"u9":1500},"orders":{"CONFIRMED":0,"FAILED":1,"PENDING":0}}
+=== 7. Останні логи warehouse (для звіту) ===
+{"stock":{"p1":10}}
+Dec 14 19:30:38 ip-172-31-6-233.ec2.internal uvicorn[1454]: INFO:     Application shutdown complete.
+Dec 14 19:30:38 ip-172-31-6-233.ec2.internal uvicorn[1454]: INFO:     Finished server process [1454]
+Dec 14 19:30:38 ip-172-31-6-233.ec2.internal systemd[1]: warehouse.service: Deactivated successfully.
+Dec 14 19:30:38 ip-172-31-6-233.ec2.internal systemd[1]: Stopped warehouse.service - Warehouse 2PC Service.
+Dec 14 19:30:38 ip-172-31-6-233.ec2.internal systemd[1]: warehouse.service: Consumed 25.719s CPU time.
+-- Boot d3515b85cce24dcebdd79b5f19c12edf --
+Dec 15 08:18:51 ip-172-31-6-233.ec2.internal systemd[1]: Started warehouse.service - Warehouse 2PC Service.
+Dec 15 08:18:52 ip-172-31-6-233.ec2.internal uvicorn[1454]: INFO:     Started server process [1454]
+Dec 15 08:18:52 ip-172-31-6-233.ec2.internal uvicorn[1454]: INFO:     Waiting for application startup.
+Dec 15 08:18:52 ip-172-31-6-233.ec2.internal uvicorn[1454]: INFO:     Application startup complete.
+Dec 15 08:18:52 ip-172-31-6-233.ec2.internal uvicorn[1454]: INFO:     Uvicorn running on http://0.0.0.0:8081 (Press CTRL+C to quit)
+Dec 15 08:25:36 ip-172-31-6-233.ec2.internal uvicorn[1454]: INFO:     172.31.2.122:33502 - "POST /reset HTTP/1.1" 200 OK
+Dec 15 08:25:36 ip-172-31-6-233.ec2.internal uvicorn[1454]: INFO:     172.31.2.122:33510 - "POST /tx/f27a3587-88b2-4044-9e0c-c07831edc16d/prepare HTTP/1.1" 200 OK
+Dec 15 08:25:37 ip-172-31-6-233.ec2.internal uvicorn[1454]: INFO:     172.31.2.122:33512 - "POST /tx/f27a3587-88b2-4044-9e0c-c07831edc16d/commit HTTP/1.1" 200 OK
+Dec 15 08:25:37 ip-172-31-6-233.ec2.internal uvicorn[1454]: INFO:     172.31.2.122:33516 - "POST /tx/de99b845-8b4c-4ec6-9632-e38b9ca6502c/prepare HTTP/1.1" 200 OK
+Dec 15 08:25:37 ip-172-31-6-233.ec2.internal uvicorn[1454]: INFO:     172.31.2.122:33530 - "POST /tx/de99b845-8b4c-4ec6-9632-e38b9ca6502c/abort HTTP/1.1" 200 OK
+Dec 15 08:25:38 ip-172-31-6-233.ec2.internal uvicorn[1454]: INFO:     172.31.2.122:33542 - "GET /stock HTTP/1.1" 200 OK
+Dec 15 08:31:28 ip-172-31-6-233.ec2.internal uvicorn[1454]: INFO:     172.31.2.122:40266 - "GET /stock HTTP/1.1" 200 OK
+Dec 15 08:31:28 ip-172-31-6-233.ec2.internal uvicorn[1454]: INFO:     172.31.2.122:46784 - "POST /reset HTTP/1.1" 200 OK
+Dec 15 08:34:48 ip-172-31-6-233.ec2.internal uvicorn[1454]: INFO:     172.31.2.122:50968 - "GET /stock HTTP/1.1" 200 OK
+Dec 15 08:34:49 ip-172-31-6-233.ec2.internal uvicorn[1454]: INFO:     172.31.2.122:50982 - "POST /reset HTTP/1.1" 200 OK
+Dec 15 08:34:52 ip-172-31-6-233.ec2.internal uvicorn[1454]: INFO:     172.31.2.122:50990 - "POST /tx/07772193-6d98-45bb-ad0e-20d0be739578/prepare HTTP/1.1" 200 OK
+Dec 15 08:34:52 ip-172-31-6-233.ec2.internal uvicorn[1454]: INFO:     172.31.2.122:50992 - "POST /tx/07772193-6d98-45bb-ad0e-20d0be739578/abort HTTP/1.1" 200 OK
+Dec 15 08:34:54 ip-172-31-6-233.ec2.internal uvicorn[1454]: INFO:     172.31.2.122:51004 - "GET /tx/07772193-6d98-45bb-ad0e-20d0be739578 HTTP/1.1" 200 OK
+Dec 15 08:34:59 ip-172-31-6-233.ec2.internal uvicorn[1454]: INFO:     172.31.2.122:50550 - "GET /stock HTTP/1.1" 200 OK
+Dec 15 08:35:02 ip-172-31-6-233.ec2.internal uvicorn[1454]: INFO:     172.31.2.122:50558 - "GET /stock HTTP/1.1" 200 OK

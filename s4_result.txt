@@ -1,0 +1,31 @@
+=== 1. Reset стану та встановлення DECISION_DELAY=30 ===
+{"status":"ok"}
+DECISION_DELAY=30
+=== 2. Запускаємо POST /orders для u2 у фоні ===
+TX_ID=3f0af96e-7821-4b1a-849f-414fbda9aa50
+=== 3. Зупиняємо BANK після того, як він уже проголосував YES ===
+bank active status: inactive
+=== 4. Чекаємо ~32s, щоб координатор прийняв рішення COMMIT ===
+=== 5. Стан ДО перезапуску BANK (Warehouse уже COMMITTED, Bank недоступний) ===
+WHILE_BANK_DOWN_TX_LOG: {'tx_id': '3f0af96e-7821-4b1a-849f-414fbda9aa50', 'user_id': 'u2', 'product_id': 'p1', 'qty': 1, 'amount': 1000, 'phase': 'DECIDED', 'decision': 'COMMIT', 'warehouse_ack': 1, 'bank_ack': 0, 'updated_at': datetime.datetime(2026, 12, 15, 8, 36, 36)}
+Warehouse WHILE bank down: {"state":"COMMITTED"}
+Bank HTTP check WHILE down: 000
+UNREACHABLE
+=== 6. Запускаємо BANK знову ===
+bank active status: active
+=== 7. Чекаємо цикл ретраїв координатора (RETRY_INTERVAL_SEC=5) ===
+=== 8. Відповідь клієнта ===
+HTTP/1.1 201 Created
+date: Tue, 15 Dec 2026 08:36:06 GMT
+server: uvicorn
+content-length: 72
+content-type: application/json
+
+{"order_id":"3f0af96e-7821-4b1a-849f-414fbda9aa50","status":"CONFIRMED"}
+=== 9. Стан ПІСЛЯ запуску BANK (очікується COMMITTED у всіх і phase=DONE) ===
+AFTER_BANK_UP_TX_LOG: {'tx_id': '3f0af96e-7821-4b1a-849f-414fbda9aa50', 'user_id': 'u2', 'product_id': 'p1', 'qty': 1, 'amount': 1000, 'phase': 'DONE', 'decision': 'COMMIT', 'warehouse_ack': 1, 'bank_ack': 1, 'updated_at': datetime.datetime(2026, 12, 15, 8, 36, 56)}
+Warehouse AFTER bank up: {"state":"COMMITTED"}
+Bank AFTER bank up: {"state":"COMMITTED"}
+=== 10. Підсумковий GET /state ===
+{"stock":{"p1":9},"balances":{"u1":1500,"u10":1500,"u11":1500,"u12":1500,"u13":1500,"u14":1500,"u15":1500,"u16":1500,"u17":1500,"u18":1500,"u19":1500,"u2":500,"u20":1500,"u3":1500,"u4":1500,"u5":1500,"u6":1500,"u7":1500,"u8":1500,"u9":1500},"orders":{"CONFIRMED":1,"FAILED":0,"PENDING":0}}
+=== 11. Повертаємо DECISION_DELAY=0 та перезапускаємо shop ===
